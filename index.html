@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Project management - A premium, modern, and fully responsive project management system designed with an advanced glassmorphism luxury theme.">
+  <title>Project management - Premium Project Management System</title>
+
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- CDNs for External Libraries -->
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- SheetJS (for Excel Export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- jsPDF & jsPDF-AutoTable (for PDF Export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Background Interactive Particles Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Liquid Wave Background SVGs -->
+  <div class="wave-container">
+    <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+      viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+      <defs>
+        <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z" />
+      </defs>
+      <g class="parallax-wave">
+        <use xlink:href="#gentle-wave" x="48" y="0" />
+        <use xlink:href="#gentle-wave" x="48" y="3" />
+        <use xlink:href="#gentle-wave" x="48" y="5" />
+        <use xlink:href="#gentle-wave" x="48" y="7" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Global Glassmorphism Navbar -->
+  <nav class="navbar" id="global-navbar">
+    <a href="#home" class="nav-brand" id="brand-link">
+      Project management<span class="brand-dot"></span>
+    </a>
+
+    <button class="hamburger" id="mobile-menu-btn" aria-label="Toggle Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="nav-links" id="navbar-links">
+      <li><a class="nav-link active" data-target="home" id="nav-home"><i data-lucide="home"
+            style="width:16px;height:16px;vertical-align:middle;margin-right:5px;"></i>Home</a></li>
+      <li><a class="nav-link" data-target="form" id="nav-form"><i data-lucide="file-text"
+            style="width:16px;height:16px;vertical-align:middle;margin-right:5px;"></i>Form</a></li>
+      <li><a class="nav-link" data-target="table" id="nav-table"><i data-lucide="layout-grid"
+            style="width:16px;height:16px;vertical-align:middle;margin-right:5px;"></i>Table</a></li>
+    </ul>
+
+    <div class="nav-user" id="user-pill">
+      <i data-lucide="user" style="width:16px;height:16px;"></i>
+      <span id="user-display">Guest</span>
+    </div>
+  </nav>
+
+  <!-- Main View Container -->
+  <main class="view-container">
+
+    <!-- PAGE 1: HOME VIEW -->
+    <section class="view active" id="home-view">
+      <div class="glass-card home-card" id="home-parallax-card">
+        <div class="home-logo-glow">
+          <i data-lucide="folder-git-2" style="width: 32px; height: 32px;"></i>
+        </div>
+        <div>
+          <h1 class="home-title">PROJECT <span>MANAGEMENT</span> SYSTEM</h1>
+          <p class="home-subtitle">Manage projects professionally and efficiently</p>
+        </div>
+
+
+        <form class="home-input-group" id="name-form" onsubmit="handleContinue(); return false;">
+          <div class="form-group" id="username-group">
+            <label for="username-input" class="form-label">Enter Your Name</label>
+            <input type="text" id="username-input" class="form-input" placeholder="e.g., Alex Johnson"
+              autocomplete="off">
+            <div class="form-error-msg" id="username-error">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Please enter a name to continue.
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary home-btn" id="continue-btn" onclick="handleContinue()">
+            Continue <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE 2: FORM VIEW -->
+    <section class="view" id="form-view">
+      <div class="welcome-header">
+        <h2 id="welcome-text">Welcome, <span>Guest</span></h2>
+        <p>Fill out the form below to register a new project in the system.</p>
+      </div>
+
+      <div class="glass-card">
+        <form id="project-form" class="form-grid" onsubmit="handleProjectSubmit(event); return false;" novalidate>
+
+          <div class="form-section-title">
+            <i data-lucide="info"></i> Project Information
+          </div>
+
+          <div class="form-group" id="pname-group">
+            <label for="pname" class="form-label">Project Name *</label>
+            <input type="text" id="pname" class="form-input" placeholder="Enter project name" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Project Name is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="ptype-group">
+            <label for="ptype" class="form-label">Project Type *</label>
+            <select id="ptype" class="form-select" required>
+              <option value="" disabled selected>Select project type</option>
+              <option value="Web Development">Web Development</option>
+              <option value="Mobile App">Mobile App</option>
+              <option value="Software">Software</option>
+              <option value="Design">Design</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Please select a Project Type.
+            </div>
+          </div>
+
+          <div class="form-group" id="powner-group">
+            <label for="powner" class="form-label">Project Owner *</label>
+            <input type="text" id="powner" class="form-input" placeholder="Enter project owner name" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Project Owner is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="pleader-group">
+            <label for="pleader" class="form-label">Project Leader *</label>
+            <input type="text" id="pleader" class="form-input" placeholder="Enter project leader name" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Project Leader is required.
+            </div>
+          </div>
+
+          <div class="form-group form-grid-full" id="pcrew-group">
+            <label for="pcrew" class="form-label">Project Crew & Role * (New line for each member)</label>
+            <textarea id="pcrew" class="form-textarea" placeholder="Example:&#10;John - Developer&#10;David - Designer"
+              required></textarea>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Project Crew and Roles are required.
+            </div>
+          </div>
+
+          <div class="form-section-title">
+            <i data-lucide="settings"></i> Status & Financials
+          </div>
+
+          <div class="form-group" id="pstatus-group">
+            <label for="pstatus" class="form-label">Project Status *</label>
+            <select id="pstatus" class="form-select" required>
+              <option value="" disabled selected>Select status</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Project Status is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="pstart-group">
+            <label for="pstart" class="form-label">Project Start Date *</label>
+            <input type="date" id="pstart" class="form-input" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Start Date is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="pend-group">
+            <label for="pend" class="form-label">Project End Date *</label>
+            <input type="date" id="pend" class="form-input" required>
+            <div class="form-error-msg" id="pend-error-text">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> End Date is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="pvalue-group">
+            <label for="pvalue" class="form-label">Project Value (USD) *</label>
+            <input type="number" id="pvalue" class="form-input" placeholder="e.g. 15000" min="0" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Enter a valid project value (>= 0).
+            </div>
+          </div>
+
+          <div class="form-group" id="pcollected-group">
+            <label for="pcollected" class="form-label">Payment Collected (USD) *</label>
+            <input type="number" id="pcollected" class="form-input" placeholder="e.g. 5000" min="0" required>
+            <div class="form-error-msg" id="collected-error-text">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Enter a valid payment amount (>= 0).
+            </div>
+          </div>
+
+          <div class="form-group" id="poutstanding-group">
+            <label for="poutstanding" class="form-label">Yet To Come (Outstanding Payment)</label>
+            <input type="number" id="poutstanding" class="form-input"
+              style="background:#bfc7ba; cursor:not-allowed; color:#6d7d96;" readonly value="0">
+          </div>
+
+          <div class="form-actions-bar">
+            <button type="button" class="btn btn-reset" id="reset-form-btn">
+              <i data-lucide="rotate-ccw" style="width:16px; height:16px;"></i> Reset Form
+            </button>
+            <button type="submit" class="btn btn-primary" id="submit-form-btn">
+              <i data-lucide="check" style="width:16px; height:16px;"></i> Submit Project
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE 3: TABLE VIEW -->
+    <section class="view" id="table-view">
+
+      <!-- Dashboard Statistics Grid -->
+      <div class="stats-grid" id="stats-dashboard">
+
+        <div class="glass-card stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Total Projects</span>
+            <div class="stat-icon"><i data-lucide="folder"></i></div>
+          </div>
+          <div class="stat-value" id="stat-total-projects">0</div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Active Projects</span>
+            <div class="stat-icon"><i data-lucide="clock"></i></div>
+          </div>
+          <div class="stat-value" id="stat-active-projects">0</div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Completed Projects</span>
+            <div class="stat-icon"><i data-lucide="check-circle-2"></i></div>
+          </div>
+          <div class="stat-value" id="stat-completed-projects">0</div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Total Value</span>
+            <div class="stat-icon"><i data-lucide="dollar-sign"></i></div>
+          </div>
+          <div class="stat-value" id="stat-total-value">$0</div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Payment Collected</span>
+            <div class="stat-icon"><i data-lucide="wallet"></i></div>
+          </div>
+          <div class="stat-value" id="stat-total-collected">$0</div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Outstanding</span>
+            <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+          </div>
+          <div class="stat-value" id="stat-total-outstanding">$0</div>
+        </div>
+
+      </div>
+
+      <!-- Controls: Searching, Sorting, Filtering, Exports -->
+      <div class="table-controls">
+        <div class="search-box">
+          <input type="text" id="table-search" class="form-input search-input" placeholder="Search projects..."
+            autocomplete="off">
+          <i data-lucide="search" class="search-icon"></i>
+        </div>
+
+        <div class="filter-box">
+          <select id="table-filter-status" class="form-select">
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="On Hold">On Hold</option>
+          </select>
+        </div>
+
+        <div class="export-tools">
+          <button class="btn btn-export" id="btn-export-pdf" title="Export PDF">
+            <i data-lucide="file-down" style="width:15px; height:15px; margin-right:4px;"></i> PDF
+          </button>
+          <button class="btn btn-export" id="btn-export-excel" title="Export Excel">
+            <i data-lucide="sheet" style="width:15px; height:15px; margin-right:4px;"></i> Excel
+          </button>
+          <button class="btn btn-export" id="btn-print-table" title="Print Table">
+            <i data-lucide="printer" style="width:15px; height:15px; margin-right:4px;"></i> Print
+          </button>
+        </div>
+      </div>
+
+      <!-- Project Table View -->
+      <div class="glass-card table-card">
+        <div class="table-responsive-wrapper">
+          <table class="project-table" id="projects-data-table">
+            <thead>
+              <tr>
+                <th id="th-sno" data-sort="sno">#</th>
+                <th id="th-pname" data-sort="pname">Project Name</th>
+                <th id="th-ptype" data-sort="ptype">Type</th>
+                <th id="th-powner" data-sort="powner">Owner</th>
+                <th id="th-pleader" data-sort="pleader">Leader</th>
+                <th id="th-pcrew" data-sort="pcrew"
+                  style="max-width: 150px; overflow: hidden; text-overflow: ellipsis;">Crew & Role</th>
+                <th id="th-pstatus" data-sort="pstatus">Status</th>
+                <th id="th-pstart" data-sort="pstart">Start Date</th>
+                <th id="th-pend" data-sort="pend">End Date</th>
+                <th id="th-pvalue" data-sort="pvalue">Value</th>
+                <th id="th-pcollected" data-sort="pcollected">Collected</th>
+                <th id="th-poutstanding" data-sort="poutstanding">Outstanding</th>
+                <th style="cursor: default;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="project-table-rows">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Section -->
+        <div class="table-footer">
+          <div class="pagination-info" id="pagination-description">
+            Showing 0 to 0 of 0 entries
+          </div>
+          <div class="pagination-controls" id="pagination-buttons-container">
+            <!-- Buttons dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+     MODALS SECTION
+     ========================================================================== -->
+
+  <!-- 1. DETAIL VIEW MODAL -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="glass-card modal-container">
+      <div class="modal-header">
+        <h3>Project Details</h3>
+        <button class="modal-close-btn" id="detail-modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div>
+            <div class="detail-label">Project Name</div>
+            <div class="detail-val" id="view-pname">-</div>
+          </div>
+          <div>
+            <div class="detail-label">Project Type</div>
+            <div class="detail-val" id="view-ptype">-</div>
+          </div>
+          <div>
+            <div class="detail-label">Project Owner</div>
+            <div class="detail-val" id="view-powner">-</div>
+          </div>
+          <div>
+            <div class="detail-label">Project Leader</div>
+            <div class="detail-val" id="view-pleader">-</div>
+          </div>
+          <div class="detail-full">
+            <div class="detail-label">Project Crew & Role</div>
+            <div class="detail-val detail-crew-box" id="view-pcrew">-</div>
+          </div>
+          <div>
+            <div class="detail-label">Project Status</div>
+            <div class="detail-val" id="view-pstatus">-</div>
+          </div>
+          <div>
+            <div class="detail-label">Start Date</div>
+            <div class="detail-val" id="view-pstart">-</div>
+          </div>
+          <div>
+            <div class="detail-label">End Date</div>
+            <div class="detail-val" id="view-pend">-</div>
+          </div>
+          <div>
+            <div class="detail-label">Project Value</div>
+            <div class="detail-val" id="view-pvalue">-</div>
+          </div>
+          <div>
+            <div class="detail-label">Payment Collected</div>
+            <div class="detail-val" id="view-pcollected">-</div>
+          </div>
+          <div class="detail-full">
+            <div class="detail-label">Outstanding Payment</div>
+            <div class="detail-val" id="view-poutstanding">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. EDIT FORM MODAL -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="glass-card modal-container" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3>Edit Project</h3>
+        <button class="modal-close-btn" id="edit-modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="edit-project-form" class="form-grid" onsubmit="handleEditSubmit(event); return false;" novalidate>
+
+          <div class="form-group" id="edit-pname-group">
+            <label for="edit-pname" class="form-label">Project Name *</label>
+            <input type="text" id="edit-pname" class="form-input" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Project Name is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="edit-ptype-group">
+            <label for="edit-ptype" class="form-label">Project Type *</label>
+            <select id="edit-ptype" class="form-select" required>
+              <option value="Web Development">Web Development</option>
+              <option value="Mobile App">Mobile App</option>
+              <option value="Software">Software</option>
+              <option value="Design">Design</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Type is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="edit-powner-group">
+            <label for="edit-powner" class="form-label">Project Owner *</label>
+            <input type="text" id="edit-powner" class="form-input" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Owner is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="edit-pleader-group">
+            <label for="edit-pleader" class="form-label">Project Leader *</label>
+            <input type="text" id="edit-pleader" class="form-input" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Leader is required.
+            </div>
+          </div>
+
+          <div class="form-group form-grid-full" id="edit-pcrew-group">
+            <label for="edit-pcrew" class="form-label">Project Crew & Role * (New line for each member)</label>
+            <textarea id="edit-pcrew" class="form-textarea" required></textarea>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Project Crew and Roles are required.
+            </div>
+          </div>
+
+          <div class="form-group" id="edit-pstatus-group">
+            <label for="edit-pstatus" class="form-label">Project Status *</label>
+            <select id="edit-pstatus" class="form-select" required>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="edit-pstart-group">
+            <label for="edit-pstart" class="form-label">Project Start Date *</label>
+            <input type="date" id="edit-pstart" class="form-input" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Start Date is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="edit-pend-group">
+            <label for="edit-pend" class="form-label">Project End Date *</label>
+            <input type="date" id="edit-pend" class="form-input" required>
+            <div class="form-error-msg" id="edit-pend-error-text">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> End Date is required.
+            </div>
+          </div>
+
+          <div class="form-group" id="edit-pvalue-group">
+            <label for="edit-pvalue" class="form-label">Project Value (USD) *</label>
+            <input type="number" id="edit-pvalue" class="form-input" min="0" required>
+            <div class="form-error-msg">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Enter a valid project value (>= 0).
+            </div>
+          </div>
+
+          <div class="form-group" id="edit-pcollected-group">
+            <label for="edit-pcollected" class="form-label">Payment Collected (USD) *</label>
+            <input type="number" id="edit-pcollected" class="form-input" min="0" required>
+            <div class="form-error-msg" id="edit-collected-error-text">
+              <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Enter a valid payment amount (>= 0).
+            </div>
+          </div>
+
+          <div class="form-group" id="edit-poutstanding-group">
+            <label for="edit-poutstanding" class="form-label">Yet To Come (Outstanding Payment)</label>
+            <input type="number" id="edit-poutstanding" class="form-input"
+              style="background:#afb4b9; cursor:not-allowed; color:#718096;" readonly value="0">
+          </div>
+
+          <div class="form-actions-bar">
+            <button type="button" class="btn btn-reset" id="edit-cancel-btn">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary" id="edit-save-btn">
+              <i data-lucide="check" style="width:16px; height:16px;"></i> Save Changes
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DELETE CONFIRMATION MODAL -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="glass-card modal-container" style="max-width: 420px; text-align: center;">
+      <div style="color: var(--status-hold-text); margin-bottom: 1rem;">
+        <i data-lucide="alert-triangle" style="width: 48px; height: 48px;"></i>
+      </div>
+      <h3 style="font-family: 'Poppins', sans-serif; font-weight: 700; margin-bottom: 0.5rem; font-size: 1.2rem;">
+        Confirm Deletion</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">
+        Are you sure you want to delete <strong id="delete-project-name" style="color: var(--text-main);">this
+          project</strong>? This action cannot be undone.
+      </p>
+      <div class="alert-buttons">
+        <button class="btn btn-reset" id="delete-cancel-btn" style="padding: 0.6rem 1.2rem;">Cancel</button>
+        <button class="btn btn-danger" id="delete-confirm-btn" style="padding: 0.6rem 1.2rem;">Delete Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Toast Notifications Wrapper -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Application Main Logic JS -->
+  <script src="app.js"></script>
+</body>
+
+</html>
